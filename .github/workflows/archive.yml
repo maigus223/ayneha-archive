@@ -1,0 +1,21 @@
+name: Archive ayneha.org
+
+on:
+  schedule:
+    - cron: '43 4 * * 0'
+  workflow_dispatch:
+
+jobs:
+  archive:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install wayback-machine-archiver
+      - name: Run archiver
+        env:
+          INTERNET_ARCHIVE_ACCESS_KEY: ${{ secrets.INTERNET_ARCHIVE_ACCESS_KEY }}
+          INTERNET_ARCHIVE_SECRET_KEY: ${{ secrets.INTERNET_ARCHIVE_SECRET_KEY }}
+        run: archiver --sitemaps https://ayneha.org/sitemap.xml --rate-limit-wait 15 --log INFO --if-not-archived-within 6d
